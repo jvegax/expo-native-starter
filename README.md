@@ -61,6 +61,8 @@ A read is four small files: `api/` calls the HTTP client, `types/*.mappers.ts` t
 
 The `club` domain is the reference implementation. Full rules, dependency table and patterns: [docs/architecture.md](docs/architecture.md).
 
+This architecture is also published as an agent skill for any Expo project: [expo-agent-foundry on skills.sh](https://www.skills.sh/jvegax/expo-agent-foundry/expo-agent-foundry) (`npx skills add jvegax/expo-agent-foundry`).
+
 ## Navigation and auth
 
 ```
@@ -123,7 +125,7 @@ Adding, removing or upgrading a library with native code needs a new development
 
 ## AI coding agents
 
-`AGENTS.md` is the entry point. `.agents/skills/app-architecture/` (symlinked from `.claude/skills/`) tells an agent where every file goes and which shared code already exists; `.agents/skills/navigation-auth/` covers routes, the auth gate, tabs, the drawer and swapping in real auth; `.agents/skills/forms-keyboard/` covers inputs, forms and the keyboard. Design starts with `.agents/skills/expo-taste-skill/`, this repo's own native anti-slop taste guide (a from-scratch rewrite of the web taste-skill for Expo): Design Read, three dials, screen archetypes, composition and copy rules, taste tells and a pre-flight; only its `references/repo-bindings.md` is app-specific. It orchestrates two official Expo skills, `expo-design-system` (tokens, components, the named native-slop tells) and `expo-animation` (made with Emil Kowalski), installed with the `skills` CLI and pinned in `skills-lock.json` (`bunx skills update` to refresh them). `AGENTS.md` lists where this repo overrides them.
+`AGENTS.md` is the entry point. `.agents/skills/app-architecture/` (symlinked from `.claude/skills/`) tells an agent where every file goes and which shared code already exists; `.agents/skills/navigation-auth/` covers routes, the auth gate, tabs, the drawer and swapping in real auth; `.agents/skills/forms-keyboard/` covers inputs, forms and the keyboard. Design starts with `.agents/skills/expo-taste-skill/`, this repo's own native anti-slop taste guide (a from-scratch rewrite of the web taste-skill for Expo): Design Read, three dials, screen archetypes, composition and copy rules, taste tells and a pre-flight; only its `references/repo-bindings.md` is app-specific. It orchestrates two official Expo skills, `expo-design-system` (tokens, components, the named native-slop tells) and `expo-animation` (made with Emil Kowalski), installed with the `skills` CLI and pinned in `skills-lock.json` (`bunx skills update` to refresh them). `AGENTS.md` lists where this repo overrides them. The architecture checker comes from [`expo-agent-foundry`](https://www.skills.sh/jvegax/expo-agent-foundry/expo-agent-foundry), pinned the same way.
 
 ## License
 
