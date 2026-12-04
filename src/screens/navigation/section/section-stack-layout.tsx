@@ -11,9 +11,10 @@ import { HeaderMenuButton } from '@/screens/navigation/section/header-menu-butto
 export function SectionStackLayout() {
   return (
     <Stack
+      // Hides a screen with two or more screens above it (React Activity); see AppStackLayout.
+      activityEnabled
       screenOptions={{
         headerBackButtonDisplayMode: 'minimal',
-        freezeOnBlur: true,
         headerLargeTitleShadowVisible: false,
       }}
     >

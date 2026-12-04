@@ -1,9 +1,10 @@
-import type { StyleSheet } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 
 import type { Theme } from '@/shared/theme/theme.types';
 import { useTheme } from '@/shared/theme/use-theme';
 
-type NamedStyles<T> = StyleSheet.NamedStyles<T>;
+// StyleSheet.NamedStyles left the public types with React Native's Strict TypeScript API (0.87).
+type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
 type StyleFactory<T> = (theme: Theme) => T;
 
 // One style object per (factory, theme), shared by every instance of every component that uses it.

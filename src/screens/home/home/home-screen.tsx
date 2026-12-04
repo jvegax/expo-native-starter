@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -13,11 +13,9 @@ import { ScrollScreen } from '@/shared/ui/scroll-screen/scroll-screen';
 // Mocked entries: they only demonstrate navigation to a detail screen that has no data.
 const MOCK_ITEM_IDS = ['1', '2', '3', '4', '5'];
 
-function openItem(id: string) {
-  router.push({ pathname: '/details/[id]', params: { id } });
-}
-
 export function HomeScreen() {
+  const router = useRouter();
+  const openItem = (id: string) => router.push({ pathname: '/details/[id]', params: { id } });
   const { t } = useTranslation('home');
 
   // First screen after a signed-in launch: its first commit is the app's time to interactive.

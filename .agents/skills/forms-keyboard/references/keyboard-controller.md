@@ -17,9 +17,8 @@ So the library is off iOS completely:
 
 ## Version
 
-- Installed: 1.22.6 (peer `react-native-reanimated >=3`). SDK 57 pins 1.21.9. Releases since then fix the switching-inputs scroll animation (1.21.10), stale values when autofill or password-manager windows open (1.21.12), delegate recursion (1.21.13), an iOS SIGSEGV with emoji (1.22.3), cleanup on unmount (1.22.5) and a wrong scroll when the keyboard height changes while open (1.22.6).
-- `package.json` has `"expo": { "install": { "exclude": ["react-native-keyboard-controller"] } }`, so `expo install --check` and expo-doctor accept the newer version. Upgrade with `bunx expo install react-native-keyboard-controller@<version>`, read the release notes, and remember it needs a new development build.
-- On a new SDK whose pin is at or above the installed version, remove the exclude and let `expo install --fix` take the pin.
+- Installed: 1.22.7, the SDK 58 pin (peer `react-native-reanimated >=3`). On SDK 57 the repo ran 1.22.6 ahead of the 1.21.9 pin with an `expo.install.exclude`; SDK 58 caught up, so the exclude is gone and `expo install --fix` manages it.
+- To run ahead of the SDK pin again (a fix you need), add `"expo": { "install": { "exclude": ["react-native-keyboard-controller"] } }` to `package.json`, then `bunx expo install react-native-keyboard-controller@<version>`, read the release notes, and remember it needs a new development build. On the next SDK whose pin is at or above that version, remove the exclude.
 
 ## Props in use
 
@@ -47,7 +46,7 @@ So the library is off iOS completely:
 
 ## Sources
 
-- https://docs.expo.dev/guides/keyboard-handling/ and https://docs.expo.dev/versions/v57.0.0/sdk/keyboard-controller/
+- https://docs.expo.dev/guides/keyboard-handling/ and https://docs.expo.dev/versions/v58.0.0/sdk/keyboard-controller/
 - https://margelo.com/blog/deep-dive-in-keyboard-handling
 - https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/components/keyboard-aware-scroll-view and https://kirillzyusko.github.io/react-native-keyboard-controller/docs/api/keyboard-provider
 - https://github.com/kirillzyusko/react-native-keyboard-controller/releases

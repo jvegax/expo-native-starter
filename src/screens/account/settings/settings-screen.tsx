@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Icon } from '@/shared/ui/icon/icon';
@@ -21,6 +21,7 @@ const ENTRIES: SettingsEntry[] = [
 ];
 
 export function SettingsScreen() {
+  const router = useRouter();
   const { t } = useTranslation('account');
 
   return (

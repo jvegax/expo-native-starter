@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { Text } from '@/shared/ui/text/text';
 
 /** Native form sheet (presentation and detents are set in AppStackLayout). */
 export function ItemSheetScreen() {
+  const router = useRouter();
   const styles = useStyles(createStyles);
   const { t } = useTranslation('home');
 

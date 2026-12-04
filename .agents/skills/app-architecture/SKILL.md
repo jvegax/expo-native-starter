@@ -97,7 +97,7 @@ Screens compose across domains (a home screen may render `ClubCard` and call `us
 **New screen + route**
 1. Screen in `screens/<d>/<entity>/<name>-screen.tsx`: calls query hooks, composes components, picks its container (step 4), sets `<Stack.Screen options={{ title }} />`. Route params arrive as props.
 2. Route file in `src/app/...`: `export { XScreen as default } from '@/screens/<d>/<entity>/<name>-screen'`, or a 5-line component that reads `useLocalSearchParams` and passes props. Nothing else lives in `src/app`. Which folder (inside a tab, over the tabs, a sheet, signed-out only) is decided by the `navigation-auth` skill's "Where does a new screen go?" table.
-3. Navigate with typed hrefs: `router.push({ pathname: '/clubs/[clubId]', params: { clubId } })`. Group folders like `(app)` are not part of the URL.
+3. Navigate with typed hrefs through `const router = useRouter()` from `expo-router`: `router.push({ pathname: '/clubs/[clubId]', params: { clubId } })`. Group folders like `(app)` are not part of the URL.
 4. Container: a screen with text inputs in `<FormScrollScreen>` (forms-keyboard skill); static content in `<ScrollScreen>` (first native child, so large titles collapse and tab bars inset); a data list in `<List>` (inside `<Screen edges={['left', 'right']}>` when it needs loading/error states, as `ClubListScreen` does, so the list scrolls under the tab bar); non-scrolling content in `<Screen>` (its bottom safe-area edge clears the tab bar).
 
 **New translation**

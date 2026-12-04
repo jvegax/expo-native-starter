@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -22,6 +22,7 @@ import { TextField } from '@/shared/ui/text-field/text-field';
 const INITIAL_VALUES: SignUpInput = { name: '', email: '', password: '' };
 
 export function SignUpScreen() {
+  const router = useRouter();
   const styles = useStyles(createStyles);
   const { t } = useTranslation(['auth', 'common']);
   const signUp = useSignUpMutation();

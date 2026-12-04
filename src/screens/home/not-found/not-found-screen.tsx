@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -11,6 +11,7 @@ import { Text } from '@/shared/ui/text/text';
 
 // Rendered by Expo Router for any unmatched URL (deep links included).
 export function NotFoundScreen() {
+  const router = useRouter();
   const styles = useStyles(createStyles);
   const { t } = useTranslation('home');
   const isSignedIn = useSessionStore(selectIsSignedIn);

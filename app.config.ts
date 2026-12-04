@@ -129,6 +129,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // No biometric prompts are used, so do not add a Face ID usage string to Info.plist.
     ['expo-secure-store', { faceIDPermission: false }],
     'expo-image',
+    'expo-font',
+    'expo-status-bar',
     [
       'expo-localization',
       {

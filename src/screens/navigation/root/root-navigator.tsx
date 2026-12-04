@@ -5,8 +5,8 @@ import { selectIsSignedIn, useSessionStore } from '@/features/auth/store/session
 /**
  * The auth gate. The ONLY place that decides between the signed-in app and the auth flow.
  *
- * Stack.Protected removes a group from the navigator while its guard is false, and React Navigation
- * then moves to the first route still available. So signing in or out needs no router.replace:
+ * While a Stack.Protected guard is false, its group stays registered but renders a redirect to the
+ * first route still available (SDK 58). So signing in or out needs no router.replace:
  * flipping the session status swaps (auth) for (app) (and drops the history behind it), and a deep
  * link into (app) while signed out lands on sign-in.
  *

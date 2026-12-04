@@ -8,9 +8,10 @@ import { Stack } from 'expo-router';
  */
 export function AppStackLayout() {
   return (
-    // freezeOnBlur: on Fabric, screens two or more levels below the top stop re-rendering; the one
-    // right below stays live so the back gesture and its animations work.
-    <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal', freezeOnBlur: true }}>
+    // activityEnabled (React Activity, SDK 58): a screen with two or more screens above it is hidden
+    // and its effects are cleaned up while its state is kept; the one right below stays live so the
+    // back gesture and its animations work. It replaces freezeOnBlur, which has no effect since SDK 58.
+    <Stack activityEnabled screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
       <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
       <Stack.Screen name="details/[id]" />
       <Stack.Screen

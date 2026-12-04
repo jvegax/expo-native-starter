@@ -28,7 +28,7 @@ The app never runs in Expo Go (MMKV and Nitro Modules are native), always in a d
 
 | Concern | Choice |
 | --- | --- |
-| Runtime | Expo SDK 57, React Native 0.86, React 19.2, React Compiler |
+| Runtime | Expo SDK 58, React Native 0.88, React 19.3, React Compiler |
 | Navigation | Expo Router (typed routes, native stack, `NativeTabs`, drawer, `Stack.Protected` auth gate) |
 | Server state | TanStack Query v5 with an opt-in persisted cache |
 | Client state | Zustand |

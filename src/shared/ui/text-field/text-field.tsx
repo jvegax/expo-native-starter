@@ -1,5 +1,5 @@
 import type { Ref } from 'react';
-import { TextInput, type TextInputProps, View } from 'react-native';
+import { TextInput, type TextInputInstance, type TextInputProps, View } from 'react-native';
 
 import { useStyles } from '@/shared/theme/use-styles';
 import { useTheme } from '@/shared/theme/use-theme';
@@ -7,7 +7,7 @@ import { createStyles } from '@/shared/ui/text-field/text-field.styles';
 import { Text } from '@/shared/ui/text/text';
 
 /** Imperative handle (focus, blur, isFocused). The only way to reference the native input. */
-export type TextFieldHandle = TextInput;
+export type TextFieldHandle = TextInputInstance;
 
 // No `value`: a controlled input echoes every keystroke from JS back to the native field, which
 // drops, duplicates or moves characters when typing fast (forms-keyboard skill).

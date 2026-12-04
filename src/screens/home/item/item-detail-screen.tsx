@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -16,6 +16,7 @@ export type ItemDetailScreenProps = {
 
 /** Mocked detail with no data: only shows how a pushed screen behaves (header, back gesture, stacking). */
 export function ItemDetailScreen({ id }: ItemDetailScreenProps) {
+  const router = useRouter();
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const { t } = useTranslation('home');

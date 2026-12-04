@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -14,11 +14,9 @@ import { Screen } from '@/shared/ui/screen/screen';
 
 const CLUB_CARD_ESTIMATED_HEIGHT = 96;
 
-function openClub(club: Club) {
-  router.push({ pathname: '/clubs/[clubId]', params: { clubId: club.id } });
-}
-
 export function ClubListScreen() {
+  const router = useRouter();
+  const openClub = (club: Club) => router.push({ pathname: '/clubs/[clubId]', params: { clubId: club.id } });
   const styles = useStyles(createStyles);
   const { t } = useTranslation('club');
   const clubs = useClubsQuery();

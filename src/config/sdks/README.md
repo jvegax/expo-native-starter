@@ -29,6 +29,6 @@ Every initializer sits on the startup path unless it is deferred, so the default
 | `criticalInitializers` | Synchronously, in array order, before the first render. Each one is wrapped in try/catch and logged with `console.error`, so a broken SDK never blocks startup. Must be synchronous (`() => void`). | Only SDKs that must observe startup itself: crash reporting / error monitoring. |
 | `deferredInitializers` | Together (`Promise.allSettled`) inside `requestIdleCallback(..., { timeout: 3000 })`: after the first frames, or after 3 s at the latest on a busy JS thread. Failures are logged one by one and never affect the others. May be async. | Everything else: analytics, push registration, feature flags, attribution, chat widgets. |
 
-- Do not use `InteractionManager.runAfterInteractions`: it is deprecated in React Native 0.86. `requestIdleCallback` is the replacement.
+- Do not use `InteractionManager.runAfterInteractions`: it was removed in React Native 0.87 (SDK 58). `requestIdleCallback` is the replacement.
 - A deferred SDK is not ready on the first frames. Wrappers in `src/shared/lib/<sdk>/` must tolerate calls before initialization (queue them or drop them), never throw.
 - `bootstrap()` is wrapped in `performance.mark('bootstrap:start')` / `performance.mark('bootstrap:end')`. Check the gap in the React Native DevTools Performance panel after adding a critical SDK.

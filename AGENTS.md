@@ -48,8 +48,8 @@ src/app/_layout.tsx                 root Stack = the auth gate (RootNavigator)
 
 - **Auth gate:** only `src/screens/navigation/root/root-navigator.tsx` decides signed in vs out, with `Stack.Protected` reading `useSessionStore(selectIsSignedIn)`. Never redirect with `router.replace` after sign in/out; flipping the session does it. Auth is **mocked** behind `src/features/auth/api/session/*.api.ts`: plugging in a real backend stays inside `src/features/auth` (api bodies, a DTO/mapper, deleting the mock) plus `src/config` for an SDK; screens, navigators and the store contract do not change (`.agents/skills/navigation-auth/references/swap-to-real-auth.md`).
 - **Layouts that need app state** live in `src/screens/navigation/<navigator>/*-layout.tsx` and are re-exported by `_layout.tsx` (routes may not import `features/`).
-- **Native tabs:** `NativeTabs` from `expo-router/unstable-native-tabs` (SDK 57). Only `NativeTabs.Trigger` children count (never `Stack.Protected` inside), trigger `name` = folder name, at most 5 visible tabs on Android, every tab mounts at start.
-- **Drawer:** `expo-router/drawer` is built in. Never install `@react-navigation/*` packages: React Navigation is vendored inside expo-router 57.
+- **Native tabs:** `NativeTabs` from `expo-router/native-tabs` (stable since SDK 58). Only `NativeTabs.Trigger` children count (never `Stack.Protected` inside), trigger `name` = folder name, at most 5 visible tabs on Android, every tab mounts at start.
+- **Drawer:** `expo-router/drawer` is built in. Never install `@react-navigation/*` packages: React Navigation is vendored inside expo-router 58 (`expo-router/react-navigation` keeps only part of its API since SDK 58).
 - Docs: https://docs.expo.dev/router/introduction.md, https://docs.expo.dev/router/advanced/native-tabs/, https://docs.expo.dev/router/advanced/protected/
 
 ## Design & motion (anti native-slop)

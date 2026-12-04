@@ -7,7 +7,7 @@ description: Navigation and authentication rules for this Expo starter - the rou
 
 The app ships a complete native navigation shell with a **mocked** auth backend. Routes, guards, drawer, tabs and the sign-out UI are final; only the bodies of three `api/` functions change when real auth arrives (`references/swap-to-real-auth.md`). Load `app-architecture` too: every file below follows its folder, naming and import rules.
 
-Verified against expo-router 57 (SDK 57). Expo changes navigation APIs every SDK: before changing a navigator, check the installed types in `node_modules/expo-router/build/` or the versioned docs.
+Verified against expo-router 58 (SDK 58). Expo changes navigation APIs every SDK: before changing a navigator, check the installed types in `node_modules/expo-router/build/` or the versioned docs.
 
 ## The route tree
 
@@ -55,11 +55,11 @@ Full rationale and the URL map: `references/route-tree.md`.
 5. **Cleanup on sign out is centralised** in `src/config/auth.ts` (`setupAuth()`, run by `bootstrap()`): on every signedIn → signedOut transition it clears the query cache and its persisted MMKV copy. Add any other per-user cleanup there (analytics reset, push token unregister), not in buttons.
 6. **Protection is client-side only.** It hides UI; the server must authorise every request.
 7. **Sign-out UI** uses `useConfirmSignOut()` (`@/features/auth/hooks/session/use-confirm-sign-out`): native destructive confirmation, then the mutation. Used by the drawer and the profile tab.
-8. `Stack.Protected` takes only `guard` in SDK 57 (`redirectTo` arrives in SDK 58). A route name may appear in only one place across `Screen`s and `Protected` wrappers.
+8. `Stack.Protected` takes `guard` and, since SDK 58, an optional `redirectTo` (this app relies on the default: the first route still available). A route whose guard fails stays registered and renders a redirect; its history is dropped when the guard turns false. A route name may appear in only one place across `Screen`s and `Protected` wrappers.
 
 ## Native tabs (rules)
 
-- Import from `expo-router/unstable-native-tabs` (SDK 58 renames it to `expo-router/native-tabs`).
+- Import from `expo-router/native-tabs` (stable since SDK 58; `expo-router/unstable-native-tabs` was the SDK 54-57 path).
 - Only `<NativeTabs.Trigger name="...">` children count; anything else (including `Stack.Protected`) is **silently dropped**. To hide a tab use `hidden` (toggling it remounts the navigator and resets tab state). Never nest NativeTabs in NativeTabs (it throws).
 - A trigger `name` must equal the folder (or group) name under `(tabs)/`; it is not type-checked.
 - At most **5 visible tabs** on Android (a 6th crashes). More destinations go in the drawer.
@@ -91,7 +91,7 @@ Full rationale and the URL map: `references/route-tree.md`.
 Then:
 1. The screen component goes in `screens/<domain>/<entity>/<name>-screen.tsx` and sets its title with `<Stack.Screen options={{ title }} />`; the route file only re-exports it (or reads `useLocalSearchParams` and passes props).
 2. Section folders (`_layout.tsx` → `SectionStackLayout`) export `unstable_settings = { anchor: 'index' }` so a deep link to a child has the section root underneath.
-3. Navigate with typed hrefs: `router.push({ pathname: '/details/[id]', params: { id } })`. Group names are not part of URLs. New paths are typed only after `bunx expo start` regenerates `.expo/types/router.d.ts` (start it in the background, poll the file, stop it).
+3. Navigate with typed hrefs from `const router = useRouter()` (SDK 58 prefers the hook; the module-level `router` throws before the first router render): `router.push({ pathname: '/details/[id]', params: { id } })`. Always pass a complete href: since SDK 58, `screen`/`params`/`initial` are plain params, not nested-navigation instructions, and ancestor params are not copied to children. Group names are not part of URLs. New paths are typed only after `bunx expo start` regenerates `.expo/types/router.d.ts` (start it in the background, poll the file, stop it).
 4. Labels go in the `common` namespace under `navigation.*` (tabs, drawer) or in the domain namespace (screen titles).
 
 ## Reuse before writing

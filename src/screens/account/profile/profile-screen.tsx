@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { UserSummary } from '@/components/account/user/user-summary/user-summary';
@@ -10,6 +10,7 @@ import { ListSection } from '@/shared/ui/list-section/list-section';
 import { ScrollScreen } from '@/shared/ui/scroll-screen/scroll-screen';
 
 export function ProfileScreen() {
+  const router = useRouter();
   const { t } = useTranslation(['account', 'auth']);
   const confirmSignOut = useConfirmSignOut();
 

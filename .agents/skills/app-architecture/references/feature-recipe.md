@@ -37,7 +37,7 @@ Example: `profile` with a `user` entity (GET /me, update display name).
 2. Fill it following section A, in the same order (types → api → queries → mutations → components → screens).
 3. **Register the namespace**: `features/profile/i18n/resources.ts` exports `profileResources = { en, es } as const`; add `profile: profileResources.<lang>` under every language in `src/config/i18n/resources.ts`. Typed `t()` keys come from that file.
 4. **Route** (pick the folder with the `navigation-auth` skill: inside a tab, over the tabs, a drawer item, signed-out only): e.g. `src/app/profile.tsx` → `export { ProfileScreen as default } from '@/screens/profile/user/profile-screen';`. For a param route, `src/app/profile/[userId].tsx` reads `useLocalSearchParams` and passes props. Typed hrefs come from `.expo/types/router.d.ts`, which only the dev server regenerates: start `bunx expo start` in the background, wait until that file lists the new path, then stop it (there is no `timeout` on macOS; poll the file in a loop). Until then `router.push('/profile')` fails `tsc`.
-5. **Navigation entry**: call `router.push('/profile')` from wherever the user reaches it. Links between domains go through screens and routes, not through imports of each other's internals.
+5. **Navigation entry**: call `router.push('/profile')` (with `const router = useRouter()`) from wherever the user reaches it. Links between domains go through screens and routes, not through imports of each other's internals.
 6. `bunx tsc --noEmit && bunx expo lint`. ESLint discovers domains by listing `src/features` and `src/components`, so the new folders get their boundary rules automatically.
 
 ## Mocking an endpoint before the backend exists

@@ -69,7 +69,7 @@ Root Stack (screens/navigation/root/root-navigator.tsx)   ← the only auth gate
 ```
 
 - `useSessionStore` (`features/auth/store/session`) is seeded synchronously from SecureStore/MMKV, so the guard is right on the first frame; no splash handling or loading state.
-- Signing in or out only changes the store. `Stack.Protected` then swaps the groups and drops their history; nothing calls `router.replace`.
+- Signing in or out only changes the store. `Stack.Protected` then redirects away from the group whose guard turned false and drops its history; nothing calls `router.replace`.
 - Auth is mocked behind `features/auth/api/session/*.api.ts`; swapping in a real backend changes only those bodies.
 - Navigator layouts live in `screens/navigation/` and `_layout.tsx` files re-export them, because routes may not import features.
 
