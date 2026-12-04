@@ -1,17 +1,24 @@
 {
-  "version": 1,
   "skills": {
     "expo-animation": {
-      "source": "expo/skills",
-      "sourceType": "github",
+      "computedHash": "7f8bb8fdcad59698886a3f206318222d6f50e4631133c5fa63364588f5721748",
       "skillPath": "plugins/expo/skills/expo-animation/SKILL.md",
-      "computedHash": "daf380553ca20b8c555f954e340b64dfa874d953a9e4e71891848562351e672f"
+      "source": "expo/skills",
+      "sourceType": "github"
     },
     "expo-design-system": {
-      "source": "expo/skills",
-      "sourceType": "github",
+      "computedHash": "a324f790005fd1cc3e928cecd66bfbb4fb431792b24551298db0ea1e0d366c38",
       "skillPath": "plugins/expo/skills/expo-design-system/SKILL.md",
-      "computedHash": "06ee277d251026168256c663648e3de5dda1fbed925a0fb69fb008d78fa54bfa"
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
+    "expo-vega-arch": {
+      "commit": "e6d053817f5184f3452d5fd5b2f30c74c52fc1a1",
+      "computedHash": "b16ff5ed7674e3c710aa8d0e6eb5d1353d9ba4f750771daa7a026601efc4a028",
+      "skillPath": "skills/expo-vega-arch/SKILL.md",
+      "source": "jvegax/expo-vega-arch",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
