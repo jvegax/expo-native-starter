@@ -6,8 +6,11 @@ import { useTheme } from '@/shared/theme/use-theme';
 import { createStyles } from '@/shared/ui/button/button.styles';
 import { Text } from '@/shared/ui/text/text';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-export type ButtonSize = 'md' | 'sm';
+// Declared once: the types, the style map and the story controls all read these arrays.
+export const BUTTON_VARIANTS = ['primary', 'secondary', 'ghost'] as const;
+export const BUTTON_SIZES = ['md', 'sm'] as const;
+export type ButtonVariant = (typeof BUTTON_VARIANTS)[number];
+export type ButtonSize = (typeof BUTTON_SIZES)[number];
 
 export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   label: string;

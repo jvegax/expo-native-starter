@@ -1,5 +1,7 @@
 // https://docs.expo.dev/guides/customizing-metro/
+const path = require('node:path');
 const { getDefaultConfig } = require('expo/metro-config');
+const { withStorybook } = require('@storybook/react-native/withStorybook');
 
 const config = getDefaultConfig(__dirname);
 
@@ -26,4 +28,19 @@ config.transformer.getTransformOptions = async (entryPoints, options, getDepende
   };
 };
 
-module.exports = config;
+// Storybook: a no-op unless STORYBOOK_ENABLED=true, which swaps expo-router/entry for .rnstorybook/index.tsx.
+const storybookConfig = withStorybook(config);
+
+// Screens call useRouter() and render <Stack.Screen>, which need a navigator. In Storybook mode only,
+// app code (src/) gets .rnstorybook/mocks/expo-router.tsx instead, which logs navigation as actions.
+if (process.env.STORYBOOK_ENABLED === 'true') {
+  const routerMock = path.resolve(__dirname, '.rnstorybook/mocks/expo-router.tsx');
+  const appSource = path.resolve(__dirname, 'src') + path.sep;
+  const upstream = storybookConfig.resolver.resolveRequest;
+  storybookConfig.resolver.resolveRequest = (context, moduleName, platform) =>
+    moduleName === 'expo-router' && context.originModulePath.startsWith(appSource)
+      ? { type: 'sourceFile', filePath: routerMock }
+      : (upstream ?? context.resolveRequest)(context, moduleName, platform);
+}
+
+module.exports = storybookConfig;
