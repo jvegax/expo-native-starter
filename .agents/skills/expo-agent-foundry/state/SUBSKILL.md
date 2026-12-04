@@ -1,6 +1,6 @@
 ---
-name: expo-vega-arch-state
-description: "Part of expo-vega-arch. Where each kind of state lives (server cache, local useState, shared client stores, forms), the store file pattern in features/<domain>/store/<entity>/, selectors, persistence through the shared storage wrapper, and where secrets go. Open it before adding a store, global state or persisted value."
+name: expo-agent-foundry-state
+description: "Part of expo-agent-foundry. Where each kind of state lives (server cache, local useState, shared client stores, forms), the store file pattern in features/<domain>/store/<entity>/, selectors, persistence through the shared storage wrapper, and where secrets go. Open it before adding a store, global state or persisted value."
 ---
 
 # State

@@ -1,6 +1,6 @@
 ---
-name: expo-vega-arch-sdks-wrappers
-description: "Part of expo-vega-arch. How to add a library or SDK to an Expo SDK 58 app - choosing it, installing with expo install, native modules and development builds, config plugins instead of ios/android edits - and where it may be imported - UI wrappers in shared/ui, service wrappers in shared/lib, SDK initializers in config/sdks (critical or deferred), providers in providers/, platform files. Open it before installing any dependency or touching a third-party API."
+name: expo-agent-foundry-sdks-wrappers
+description: "Part of expo-agent-foundry. How to add a library or SDK to an Expo SDK 58 app - choosing it, installing with expo install, native modules and development builds, config plugins instead of ios/android edits - and where it may be imported - UI wrappers in shared/ui, service wrappers in shared/lib, SDK initializers in config/sdks (critical or deferred), providers in providers/, platform files. Open it before installing any dependency or touching a third-party API."
 ---
 
 # Libraries, SDKs and wrappers
@@ -102,4 +102,4 @@ git ls-files ios android | head -1
 npx expo install --check
 ```
 
-Configure which libraries are wrapped (and where) in `vega-arch.config.json` (see `validation/SUBSKILL.md`), then run `node <skill-dir>/validation/scripts/check-arch.mjs --only wrapped-import`.
+Configure which libraries are wrapped (and where) in `agent-foundry.config.json` (see `validation/SUBSKILL.md`), then run `node <skill-dir>/validation/scripts/check-arch.mjs --only wrapped-import`.

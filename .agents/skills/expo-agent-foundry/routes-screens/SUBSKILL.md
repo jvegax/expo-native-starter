@@ -1,6 +1,6 @@
 ---
-name: expo-vega-arch-routes-screens
-description: "Part of expo-vega-arch. How src/app (Expo Router, SDK 58) stays a thin map of URLs, where screens and navigator layouts live (screens/<domain>/<entity>, screens/navigation), where a new route goes (in a tab, over the tabs, modal, sheet, drawer item, signed-out), protected routes, params and typed navigation. Open it for any new route, screen, layout, tab, modal or deep link."
+name: expo-agent-foundry-routes-screens
+description: "Part of expo-agent-foundry. How src/app (Expo Router, SDK 58) stays a thin map of URLs, where screens and navigator layouts live (screens/<domain>/<entity>, screens/navigation), where a new route goes (in a tab, over the tabs, modal, sheet, drawer item, signed-out), protected routes, params and typed navigation. Open it for any new route, screen, layout, tab, modal or deep link."
 ---
 
 # Routes and screens
@@ -118,11 +118,11 @@ Screens may compose across domains. A child entity shown inside a screen (member
 # routes: imports only from screens, providers, config, shared (expect no output)
 grep -rnE "from '@/(features|components)/" src/app
 # routes hold no state, data or styles (expect no output)
-grep -rnE "useState|useEffect|useQuery|useMutation|StyleSheet\.create" src/app
+grep -rnE "useState|useEffect|useQuery|useMutation|StyleSheet\.create|className=" src/app
 # route files longer than 20 lines (only the root _layout should come close)
 find src/app -name '*.tsx' -exec awk 'NF{n++} END{if(n>20) print FILENAME": "n" lines"}' {} \;
 # every screen file follows <name>-screen.tsx (navigation and styles excepted; expect no output)
-find src/screens -type f -not -path '*/navigation/*' -not -name '*-screen.tsx' -not -name '*.styles.ts'
+find src/screens -type f -not -path '*/navigation/*' -not -name '*-screen*.tsx' -not -name '*.styles*.ts'
 # the auth decision exists once (expect exactly one file)
 grep -rl "<Stack.Protected" src
 # SDK 58: no initialRouteName and no unstable native-tabs import left (expect no output; on SDK 54-57 the unstable path is still correct)

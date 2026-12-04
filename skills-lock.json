@@ -1,5 +1,12 @@
 {
   "skills": {
+    "expo-agent-foundry": {
+      "commit": "584447739684960e2cb61ffad64f497fb3c7efd8",
+      "computedHash": "2e41bf3434a4abf8993c22e78fe39129343bf0e757eb7c73d9e4be02ada55779",
+      "skillPath": "skills/expo-agent-foundry/SKILL.md",
+      "source": "jvegax/expo-agent-foundry",
+      "sourceType": "github"
+    },
     "expo-animation": {
       "computedHash": "7f8bb8fdcad59698886a3f206318222d6f50e4631133c5fa63364588f5721748",
       "skillPath": "plugins/expo/skills/expo-animation/SKILL.md",
@@ -10,13 +17,6 @@
       "computedHash": "a324f790005fd1cc3e928cecd66bfbb4fb431792b24551298db0ea1e0d366c38",
       "skillPath": "plugins/expo/skills/expo-design-system/SKILL.md",
       "source": "expo/skills",
-      "sourceType": "github"
-    },
-    "expo-vega-arch": {
-      "commit": "e6d053817f5184f3452d5fd5b2f30c74c52fc1a1",
-      "computedHash": "b16ff5ed7674e3c710aa8d0e6eb5d1353d9ba4f750771daa7a026601efc4a028",
-      "skillPath": "skills/expo-vega-arch/SKILL.md",
-      "source": "jvegax/expo-vega-arch",
       "sourceType": "github"
     }
   },

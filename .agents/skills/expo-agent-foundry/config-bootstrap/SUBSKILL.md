@@ -1,6 +1,6 @@
 ---
-name: expo-vega-arch-config-bootstrap
-description: "Part of expo-vega-arch. The composition root of an Expo SDK 58 app - environments in app.config.ts validated once in config/env.ts, the bootstrap sequence called from the root layout, the provider stack in providers/, i18n namespaces per domain, and ambient types. Open it before adding an env var, a provider, a startup step, a language or a translation namespace."
+name: expo-agent-foundry-config-bootstrap
+description: "Part of expo-agent-foundry. The composition root of an Expo SDK 58 app - environments in app.config.ts validated once in config/env.ts, the bootstrap sequence called from the root layout, the provider stack in providers/, i18n namespaces per domain, and ambient types. Open it before adding an env var, a provider, a startup step, a language or a translation namespace."
 ---
 
 # Config, bootstrap and providers

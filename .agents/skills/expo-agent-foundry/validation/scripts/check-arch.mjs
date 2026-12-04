@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// expo-vega-arch architecture checker. Zero dependencies, Node 18+.
+// expo-agent-foundry architecture checker. Zero dependencies, Node 18+.
 //
 //   node check-arch.mjs                      check ./src of the current project
 //   node check-arch.mjs --root ../app        another project
@@ -7,7 +7,7 @@
 //   node check-arch.mjs --strict             warnings also fail (exit 1)
 //   node check-arch.mjs --only boundary,wrapped-import
 //
-// Optional config: vega-arch.config.json at the project root (see validation/SUBSKILL.md).
+// Optional config: agent-foundry.config.json at the project root (see validation/SUBSKILL.md).
 // Exit code: 0 when there is no error, 1 otherwise.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,8 +20,35 @@ const option = (name) => {
   return index === -1 ? undefined : argv[index + 1];
 };
 const root = path.resolve(option('root') ?? process.cwd());
-const configPath = path.join(root, option('config') ?? 'vega-arch.config.json');
+const configPath = path.join(root, option('config') ?? 'agent-foundry.config.json');
 const userConfig = fs.existsSync(configPath) ? JSON.parse(fs.readFileSync(configPath, 'utf8')) : {};
+
+const STYLE_FILE = /\.styles(\.(ios|android|web|native))?\.ts$/;
+const STYLE_DOORS = ['**/*.styles.ts', '**/*.styles.*.ts', 'shared/theme/**', 'shared/ui/**', 'providers/**', 'config/**'];
+
+// Styling engines, in detection order (see styling/SUBSKILL.md). StyleSheet is the default when none is installed.
+const ENGINES = {
+  unistyles: ['react-native-unistyles'],
+  nativewind: ['nativewind', 'react-native-css'],
+  uniwind: ['uniwind'],
+  tamagui: ['tamagui', '@tamagui'],
+  restyle: ['@shopify/restyle'],
+  'styled-components': ['styled-components'],
+  emotion: ['@emotion/native', '@emotion/react'],
+};
+const engineOf = (spec) =>
+  Object.keys(ENGINES).find((engine) => ENGINES[engine].some((m) => spec === m || spec.startsWith(`${m}/`)));
+
+function detectStyling(userStyling) {
+  let deps = {};
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  } catch {}
+  const installed = Object.keys(ENGINES).filter((engine) => Object.keys(deps).some((dep) => engineOf(dep) === engine));
+  const engine = userStyling?.engine ?? (installed.length <= 1 ? (installed[0] ?? 'stylesheet') : null);
+  return { engine, installed };
+}
 
 const DEFAULT_WRAPPED = [
   { modules: ['@legendapp/list'], allow: ['shared/ui/list/**'], use: '<List> from @/shared/ui/list/list' },
@@ -40,6 +67,9 @@ const DEFAULT_WRAPPED = [
   { modules: ['i18next', 'expo-localization'], exact: true, allow: ['config/i18n/**'], use: 'useTranslation from react-i18next, or @/config/i18n/i18n' },
   { modules: ['expo-constants'], allow: ['config/**'], use: 'env from @/config/env' },
   { modules: ['expo-router/drawer', 'expo-router/native-tabs', 'expo-router/unstable-native-tabs'], allow: ['screens/navigation/**'], use: 'a navigator layout in @/screens/navigation/<navigator>/' },
+  { modules: ['storybook', '@storybook/react-native', '@storybook/react'], allow: ['**/*.stories.tsx'], use: 'a *.stories.tsx file next to the view (Storybook never reaches app code)' },
+  // styling engine APIs: setup in shared/theme + providers, definitions in *.styles.ts and shared/ui (Tamagui is a UI kit: its primitives are fine anywhere)
+  { modules: ['react-native-unistyles', 'nativewind', 'uniwind', '@shopify/restyle', 'styled-components', '@emotion/native', '@emotion/react', 'tailwind-variants', 'class-variance-authority', 'tailwind-merge'], allow: STYLE_DOORS, use: 'a sibling *.styles.ts, or useTheme from @/shared/theme/use-theme for non-style props' },
 ];
 
 const config = {
@@ -51,7 +81,16 @@ const config = {
   envAllow: userConfig.envAllow ?? ['config/**', 'types/**'],
   ignore: userConfig.ignore ?? [],
   disable: userConfig.disable ?? [],
+  // Storybook rules run only when the project has Storybook (.rnstorybook/) or the config opts in.
+  storybook:
+    userConfig.storybook === false
+      ? null
+      : userConfig.storybook || fs.existsSync(path.join(root, '.rnstorybook'))
+        ? { require: userConfig.storybook?.require ?? ['shared/ui', 'components'] }
+        : null,
 };
+config.styling = detectStyling(userConfig.styling);
+config.rawValueAllow = userConfig.styling?.rawValueAllow ?? ['shared/theme/**'];
 const only = option('only')?.split(',');
 const enabled = (rule) => !config.disable.includes(rule) && (!only || only.includes(rule));
 
@@ -67,6 +106,8 @@ const globToRegExp = (glob) =>
       .replace(/\u0001/g, '.*')}$`,
   );
 const matchesAny = (rel, globs) => globs.some((glob) => globToRegExp(glob).test(rel));
+const isStory = (rel) => /\.stories\.tsx$/.test(rel);
+const pascal = (kebab) => kebab.replace(/(^|-)([a-z0-9])/g, (_, __, c) => c.toUpperCase());
 const stripExt = (p) => p.replace(/\.(d\.ts|tsx?|jsx?|json)$/, '');
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROUTE_NAME = /^(?:_layout|\+[a-z-]+|\[\.{0,3}[A-Za-z0-9_]+\]|\([a-z0-9-]+\)|[a-z0-9]+(?:-[a-z0-9]+)*)$/;
@@ -153,7 +194,7 @@ function boundaryViolation(from, target) {
       if (t === 'app' || t === 'providers') return 'screens never import routes or providers';
       if (t === 'config' && !isEnvOrApp(target)) return 'screens read only @/config/env and @/config/app';
       if (t === 'screens' && target.domain !== from.domain) return "a screen never imports another domain's screens folder";
-      if (t === 'screens' && /-screen$/.test(stripExt(target.rel))) return 'a screen never imports another screen; move the shared part to a component or @/shared/ui';
+      if (t === 'screens' && /-screen$/.test(stripExt(target.rel)) && stripExt(target.rel) !== from.rel.replace(/\.stories\.tsx$/, '')) return 'a screen never imports another screen; move the shared part to a component or @/shared/ui';
       return null;
     case 'components':
       if (t === 'app' || t === 'providers' || t === 'screens') return 'components never import routes, providers or screens';
@@ -242,7 +283,7 @@ for (const { full, rel } of files) {
       if (!fs.existsSync(path.join(path.dirname(full), `${folder}.tsx`))) {
         report('component-entry', 'warning', shown(rel), 1, `component folder "${folder}/" has no ${folder}.tsx entry file`);
       }
-      if (isCode && !/\.(tsx|styles\.ts)$/.test(base)) {
+      if (isCode && !base.endsWith('.tsx') && !STYLE_FILE.test(base)) {
         report('layer-suffix', 'warning', shown(rel), 1, 'a component folder holds .tsx views and a .styles.ts; hooks and helpers go to features/<domain>/hooks|utils');
       }
     }
@@ -250,8 +291,24 @@ for (const { full, rel } of files) {
   if (info.layer === 'screens') {
     if (info.seg.length !== 4) {
       report('entity-folder', 'error', shown(rel), 1, 'screens live at screens/<domain>/<entity>/<name>-screen.tsx');
-    } else if (info.domain !== 'navigation' && isCode && !/(-screen\.tsx|\.styles\.ts)$/.test(base)) {
-      report('layer-suffix', 'warning', shown(rel), 1, 'screens/<domain>/ holds *-screen.tsx and *.styles.ts only; child views go to components/');
+    } else if (info.domain !== 'navigation' && isCode && !/(-screen(\.(ios|android|web|native))?\.tsx|-screen\.stories\.tsx)$/.test(base) && !STYLE_FILE.test(base)) {
+      report('layer-suffix', 'warning', shown(rel), 1, 'screens/<domain>/ holds *-screen.tsx, *-screen.stories.tsx and *.styles.ts only; child views go to components/');
+    }
+  }
+
+  // storybook: stories sit next to the view they render, and every view has one
+  if (isStory(rel)) {
+    const where = /^(shared\/(ui|theme)|components|screens)\//.test(rel) && info.domain !== 'navigation';
+    if (!where) report('story-location', 'error', shown(rel), 1, 'stories live next to a view: shared/ui, shared/theme, components/<d>/<e>/<c>/ or screens/<d>/<e>/ (never src/app, where any file is a route)');
+  } else if (config.storybook && base.endsWith('.tsx') && !/\.(ios|android|web|native)\.tsx$/.test(base)) {
+    const story = full.replace(/\.tsx$/, '.stories.tsx');
+    const required = config.storybook.require;
+    const entry =
+      (info.layer === 'shared' && info.seg[1] === 'ui' && info.seg.length === 4 && base === `${info.seg[2]}.tsx` && required.includes('shared/ui')) ||
+      (info.layer === 'components' && info.seg.length === 5 && base === `${info.seg[3]}.tsx` && required.includes('components')) ||
+      (info.layer === 'screens' && info.domain !== 'navigation' && base.endsWith('-screen.tsx') && required.includes('screens'));
+    if (entry && !fs.existsSync(story)) {
+      report('story-coverage', 'warning', shown(rel), 1, `no ${path.basename(story)}: every reusable view has a story (see storybook/SUBSKILL.md)`);
     }
   }
 
@@ -284,13 +341,65 @@ for (const { full, rel } of files) {
     }
   }
 
+  // styling: one engine, definitions in *.styles.ts, values only from the token source
+  if (!isDts) {
+    const { engine } = config.styling;
+    for (const imp of imports) {
+      const used = engineOf(imp.spec);
+      if (engine && used && used !== engine) {
+        report('style-engine', 'warning', shown(rel), imp.line, `"${imp.spec}" is ${used}, but this project styles with ${engine}: write new code with ${engine} (see styling/SUBSKILL.md)`);
+      }
+    }
+    const styleDoor = STYLE_FILE.test(base) || /^(shared\/theme|providers)\//.test(rel) || isStory(rel);
+    if (!styleDoor) {
+      const specs = imports.map((imp) => imp.spec);
+      const definers = [/\bStyleSheet\.create\s*\(/g];
+      if (specs.some((spec) => /^(tailwind-variants|class-variance-authority)$/.test(spec))) definers.push(/\b(?:tv|cva)\s*\(/g);
+      if (specs.some((spec) => /^(styled-components|@emotion\/native|tamagui|@tamagui\/)/.test(spec))) definers.push(/\bstyled\s*(?:\.\w+|\()/g);
+      for (const re of definers) {
+        for (const match of code.matchAll(re)) {
+          report('style-location', 'warning', shown(rel), lineAt(code, match.index), `style definition outside a .styles.ts: move it to ${base.replace(/(\.(ios|android|web|native))?\.tsx?$/, '.styles.ts')}`);
+        }
+      }
+    }
+    if (!matchesAny(rel, config.rawValueAllow) && !isStory(rel)) {
+      for (const match of code.matchAll(/(['"`])(#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?)\([^'"`]*\))\1/g)) {
+        report('raw-style-value', 'warning', shown(rel), lineAt(code, match.index), `raw color ${match[2]}: add a token in shared/theme and use its semantic name`);
+      }
+      for (const match of code.matchAll(/(?:^|[\s"'`:])(-?(?!(?:data|aria|group|peer|supports|has|not|nth)-)[a-z]+(?:-[a-z]+)*-\[[^\]\s]+\])/gm)) {
+        report('raw-style-value', 'warning', shown(rel), lineAt(code, match.index), `arbitrary class ${match[1]}: use a token class (see styling/SUBSKILL.md)`);
+      }
+    }
+  }
+
   // barrels by syntax
   for (const match of code.matchAll(/\bexport\s+\*\s+(?:as\s+\w+\s+)?from\b/g)) {
     report('no-barrel', 'error', shown(rel), lineAt(code, match.index), 'no "export * from": import each module by its own path');
   }
-
-  // named exports only (Expo Router needs default exports in src/app)
+  // a file that re-exports app modules is a barrel whatever its name (routes re-export screens by design)
   if (info.layer !== 'app' && !isDts) {
+    for (const match of code.matchAll(/\bexport\s+(?:type\s+)?\{[^}]*\}\s*from\s*['"]((?:@\/|\.{1,2}\/)[^'"]+)['"]/g)) {
+      report('no-barrel', 'error', shown(rel), lineAt(code, match.index), `re-exports "${match[1]}": import it from its declaring file instead`);
+    }
+  }
+
+  // story titles mirror the tree: Foundations/Atoms/Molecules/Templates (shared), Organisms/<Domain> (components), Screens/<Domain> (screens)
+  if (isStory(rel)) {
+    const title = code.match(/\btitle\s*:\s*['"`]([^'"`]+)['"`]/)?.[1];
+    const expected =
+      info.layer === 'components' ? new RegExp(`^Organisms/${pascal(info.domain)}/`)
+      : info.layer === 'screens' ? new RegExp(`^Screens/${pascal(info.domain)}/`)
+      : rel.startsWith('shared/theme/') ? /^Foundations\//
+      : /^(Atoms|Molecules|Templates)\//;
+    const hint = info.layer === 'components' ? `Organisms/${pascal(info.domain)}/<Component>`
+      : info.layer === 'screens' ? `Screens/${pascal(info.domain)}/<Screen>`
+      : rel.startsWith('shared/theme/') ? 'Foundations/<Token>' : 'Atoms|Molecules|Templates/<Component>';
+    if (!title) report('story-title', 'warning', shown(rel), 1, `set an explicit meta title: "${hint}"`);
+    else if (!expected.test(title)) report('story-title', 'error', shown(rel), lineAt(code, code.indexOf(title)), `title "${title}" does not match its folder: use "${hint}"`);
+  }
+
+  // named exports only (Expo Router needs default exports in src/app; CSF needs one in stories)
+  if (info.layer !== 'app' && !isDts && !isStory(rel)) {
     for (const match of code.matchAll(/\bexport\s+default\b|\bas\s+default\b/g)) {
       report('named-exports', 'error', shown(rel), lineAt(code, match.index), 'named exports only; default exports exist only in src/app routes');
     }
@@ -310,7 +419,7 @@ for (const { full, rel } of files) {
 
   // routes stay thin
   if (info.layer === 'app') {
-    const forbidden = /\bStyleSheet\.create\b|\buse(?:Query|Mutation|InfiniteQuery|QueryClient|SuspenseQuery)\b|\buseState\b|\buseEffect\b/;
+    const forbidden = /\bStyleSheet\.create\b|\bclassName=|\buse(?:Query|Mutation|InfiniteQuery|QueryClient|SuspenseQuery)\b|\buseState\b|\buseEffect\b/;
     code.split('\n').forEach((line, i) => {
       if (forbidden.test(line)) report('route-thin', 'error', shown(rel), i + 1, 'routes hold no state, data or styles: move it to the screen in @/screens');
     });
@@ -329,18 +438,22 @@ for (const { full, rel } of files) {
   }
 }
 
+if (!config.styling.engine) {
+  report('style-engine', 'warning', 'package.json', 1, `styling engines ${config.styling.installed.join(' + ')} are both installed: set "styling": { "engine": "<the one shared/ui uses>" } in agent-foundry.config.json`);
+}
+
 // ---------- output ----------
 const errors = findings.filter((f) => f.severity === 'error');
 const warnings = findings.filter((f) => f.severity === 'warning');
 
 if (flag('json')) {
-  console.log(JSON.stringify({ files: files.length, errors: errors.length, warnings: warnings.length, findings }, null, 2));
+  console.log(JSON.stringify({ files: files.length, styling: config.styling, errors: errors.length, warnings: warnings.length, findings }, null, 2));
 } else {
   const order = { error: 0, warning: 1 };
   findings
     .sort((a, b) => order[a.severity] - order[b.severity] || a.rule.localeCompare(b.rule) || a.file.localeCompare(b.file) || a.line - b.line)
     .forEach((f) => console.log(`${f.severity === 'error' ? 'error' : 'warn '}  ${f.rule.padEnd(18)} ${f.file}:${f.line}  ${f.message}`));
-  const summary = `check-arch: ${files.length} files in ${config.src}/, ${errors.length} error(s), ${warnings.length} warning(s)`;
+  const summary = `check-arch: ${files.length} files in ${config.src}/ (styling: ${config.styling.engine ?? 'undecided'}), ${errors.length} error(s), ${warnings.length} warning(s)`;
   console.log(findings.length ? `\n${summary}` : `${summary} - architecture OK`);
 }
 

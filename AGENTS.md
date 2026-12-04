@@ -28,7 +28,7 @@ bun run build:local dev-android           # same build on this machine, artifact
 
 EAS profiles live in `eas.json` (`dev-android`, `dev-ios`, `preview`, `production`); every `build:*` and `submit:*` script in `package.json` maps to one of them.
 
-Run lint, typecheck and the architecture checker (`node .agents/skills/expo-vega-arch/validation/scripts/check-arch.mjs`) before declaring any task done.
+Run lint, typecheck and the architecture checker (`node .agents/skills/expo-agent-foundry/validation/scripts/check-arch.mjs`) before declaring any task done.
 
 ## Navigation & Routing
 
@@ -81,7 +81,7 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Rules
 
 - Before creating or changing anything under `src/` (feature, entity, screen, route, component, hook, API call, query, mutation, store, translation, theme, config, SDK), load the `app-architecture` skill (`.agents/skills/app-architecture/SKILL.md`, symlinked from `.claude/skills/`) and follow it. The `club` domain (`src/features/club`, `src/components/club`, `src/screens/club`) is the reference implementation.
-- `expo-vega-arch` (`.agents/skills/expo-vega-arch/SKILL.md`, from `jvegax/expo-vega-arch`, pinned in `skills-lock.json`) is the portable, tool-agnostic version of this architecture with grep checks and a zero-dependency checker: `node .agents/skills/expo-vega-arch/validation/scripts/check-arch.mjs` must report 0 errors. Where it and `app-architecture` differ, `app-architecture` wins. Update it with `bunx skills update`, never by hand.
+- `expo-agent-foundry` (`.agents/skills/expo-agent-foundry/SKILL.md`, from `jvegax/expo-agent-foundry`, pinned in `skills-lock.json`) is the portable, tool-agnostic version of this architecture with grep checks and a zero-dependency checker: `node .agents/skills/expo-agent-foundry/validation/scripts/check-arch.mjs` must report 0 errors. Where it and `app-architecture` differ, `app-architecture` wins. Update it with `bunx skills update`, never by hand.
 - Before adding or changing a route, `_layout.tsx`, tab, drawer item, modal/sheet, deep link, or anything in the sign-in / sign-up / sign-out flow or the session store, also load the `navigation-auth` skill (`.agents/skills/navigation-auth/SKILL.md`).
 - Before adding or changing a form, a text input, validation, or anything the keyboard can cover, also load the `forms-keyboard` skill (`.agents/skills/forms-keyboard/SKILL.md`). Inputs are uncontrolled (`<TextField>` has no `value` prop; forms use `useUncontrolledForm`) and screens with inputs use `<FormScrollScreen>`.
 - Before building, restyling, redesigning or reviewing a screen, sheet, empty state, onboarding step or user-visible component, or writing UI copy, also load the `expo-taste-skill` skill (`.agents/skills/expo-taste-skill/SKILL.md`) first, and include its Design Read line and pre-flight result in the answer.

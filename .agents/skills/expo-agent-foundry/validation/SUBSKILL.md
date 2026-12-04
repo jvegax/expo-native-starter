@@ -1,6 +1,6 @@
 ---
-name: expo-vega-arch-validation
-description: "Part of expo-vega-arch. How to prove an Expo app follows the architecture without depending on any linter or formatter - tsc, a zero-dependency Node checker (check-arch.mjs, rules and config), grep/find one-liners, worked violation → fix examples, package.json, git hook and CI wiring, and a PR review checklist. Open it to audit a project, review a change, or set up automated checks."
+name: expo-agent-foundry-validation
+description: "Part of expo-agent-foundry. How to prove an Expo app follows the architecture without depending on any linter or formatter - tsc, a zero-dependency Node checker (check-arch.mjs, rules and config), grep/find one-liners, worked violation → fix examples, package.json, git hook and CI wiring, and a PR review checklist. Open it to audit a project, review a change, or set up automated checks."
 ---
 
 # Validation
@@ -28,7 +28,7 @@ node <skill-dir>/validation/scripts/check-arch.mjs --root ../other-app --src app
 On the reference starter:
 
 ```
-check-arch: 167 files in src/, 0 error(s), 0 warning(s) - architecture OK
+check-arch: 167 files in src/ (styling: stylesheet), 0 error(s), 0 warning(s) - architecture OK
 ```
 
 ### Rules
@@ -37,21 +37,31 @@ check-arch: 167 files in src/, 0 error(s), 0 warning(s) - architecture OK
 | --- | --- |
 | `boundary` | The import table in `boundaries/SUBSKILL.md` (every `@/` import, including `export ... from` and `import()`) |
 | `no-relative-import` | No `./` or `../` imports |
-| `no-barrel` | No `index.ts` outside `src/app`, no `export * from` |
-| `named-exports` | No default exports outside `src/app` |
+| `no-barrel` | No `index.ts` outside `src/app`, no `export * from` / `export * as`, no `export { … } from` an `@/` or relative module outside `src/app` (library type re-exports in wrappers are fine). Why: `structure/SUBSKILL.md` |
+| `named-exports` | No default exports outside `src/app` (a `*.stories.tsx` may default-export its `meta`) |
 | `entity-folder` | `features/<d>/<layer>/<entity>/`, `components/<d>/<entity>/<component>/`, `screens/<d>/<entity>/` |
 | `component-entry` | A component folder has `<folder>.tsx` (warning) |
-| `layer-suffix` | `.api.ts`, `.query.ts`/`.keys.ts`, `.mutation.ts`, `.store.ts`, `use-*.ts`, `-screen.tsx` per folder |
+| `layer-suffix` | `.api.ts`, `.query.ts`/`.keys.ts`, `.mutation.ts`, `.store.ts`, `use-*.ts`, `-screen.tsx` per folder (platform twins `.web.tsx`, `.styles.web.ts` included) |
 | `kebab-case` | Files and folders (Expo Router syntax allowed in `src/app`) |
-| `route-thin` | No state, data hooks or styles in `src/app`; more than 20 lines is a warning |
+| `route-thin` | No state, data hooks or styles (`StyleSheet.create`, `className=`) in `src/app`; more than 20 lines is a warning |
 | `max-lines` | `.tsx` files over 150 non-blank lines |
 | `wrapped-import` | Each wrapped library imported only from its wrapper folder |
 | `no-direct-fetch` | `fetch()` only in `shared/lib/http/` |
 | `env-access` | `process.env` / `expoConfig` only in `config/` and `types/` |
+| `story-location` | Stories only next to views (`shared/ui`, `shared/theme`, `components`, `screens`), never in `src/app` or `screens/navigation` |
+| `story-title` | The `meta` title matches the folder: `Atoms\|Molecules\|Templates/…` in `shared/ui`, `Foundations/…` in `shared/theme`, `Organisms/<Domain>/…`, `Screens/<Domain>/…` |
+| `story-coverage` | Each `shared/ui` and `components` entry file has a sibling `<name>.stories.tsx` (warning; screens on request) |
+| `style-engine` | One styling engine: a warning when two are installed and `styling.engine` is unset, and on each import of an engine that is not the project's |
+| `style-location` | Style definitions (`StyleSheet.create`, `tv()` / `cva()`, `styled()`) only in a `*.styles.ts`, `shared/theme/` or `providers/` (warning; stories exempt) |
+| `raw-style-value` | No hex / `rgb()` / `hsl()` string outside `shared/theme/`, and no Tailwind arbitrary value (`bg-[#…]`, `p-[13px]`) anywhere (warning; stories exempt) |
+
+The checker reads the styling engine from `package.json` (StyleSheet when none is installed) and prints it in the summary. A default `wrapped-import` entry keeps engine APIs (`react-native-unistyles`, `nativewind`, `uniwind`, Restyle, styled-components, Emotion, `tailwind-variants`, `class-variance-authority`, `tailwind-merge`) in `*.styles.ts`, `shared/theme`, `shared/ui`, `providers` and `config`. Tamagui is a UI kit, so its primitives stay allowed anywhere. See `styling/SUBSKILL.md`.
+
+The three `story-*` rules only run when the project has a `.rnstorybook/` folder. A default `wrapped-import` entry keeps `storybook` / `@storybook/*` imports inside `*.stories.tsx`. See `storybook/SUBSKILL.md`.
 
 ### Configuration (optional)
 
-`vega-arch.config.json` at the project root. Every field is optional:
+`agent-foundry.config.json` at the project root. Every field is optional:
 
 ```json
 {
@@ -66,11 +76,13 @@ check-arch: 167 files in src/, 0 error(s), 0 warning(s) - architecture OK
     { "modules": ["@shopify/flash-list"], "allow": ["shared/ui/list/**"], "use": "<List> from @/shared/ui/list/list" },
     { "modules": ["posthog-react-native"], "allow": ["shared/lib/analytics/**", "config/sdks/**"], "use": "track from @/shared/lib/analytics/analytics" }
   ],
-  "replaceWrapped": false
+  "replaceWrapped": false,
+  "storybook": { "require": ["shared/ui", "components", "screens"] },
+  "styling": { "engine": "nativewind", "rawValueAllow": ["shared/theme/**"] }
 }
 ```
 
-`wrapped` entries are added to the defaults (the starter's libraries: LegendList, expo-image, expo-symbols, MMKV, SecureStore, axios, zustand, TanStack Query hooks, i18next, expo-constants, router navigators). A default only fires if the project imports that library. Set `replaceWrapped: true` to use only your list. An entry with `names` restricts only those named imports (`{ "modules": ["react-native"], "names": ["FlatList"], ... }`); `exact: true` matches the module name without subpaths. Paths in `allow`, `ignore`, `fetchAllow` and `envAllow` are globs relative to `src/`.
+`wrapped` entries are added to the defaults (the starter's libraries: LegendList, expo-image, expo-symbols, MMKV, SecureStore, axios, zustand, TanStack Query hooks, i18next, expo-constants, router navigators). A default only fires if the project imports that library. Set `replaceWrapped: true` to use only your list. `styling.engine` is needed only when two engines are installed (`stylesheet`, `unistyles`, `nativewind`, `uniwind`, `tamagui`, `restyle`, `styled-components`, `emotion`); `rawValueAllow` lists the globs where raw colors may appear (the token source). `storybook` is detected from `.rnstorybook/`; set it to an object to choose which folders need stories, or to `false` to turn the Storybook rules off. An entry with `names` restricts only those named imports (`{ "modules": ["react-native"], "names": ["FlatList"], ... }`); `exact: true` matches the module name without subpaths. Paths in `allow`, `ignore`, `fetchAllow` and `envAllow` are globs relative to `src/`.
 
 ## Worked examples: violation → output → fix
 
@@ -98,6 +110,18 @@ Fix: extract the generic part to `shared/ui/<name>/`, use it from both domains.
 error  entity-folder  src/features/club/api/helpers.ts:1  features/club/api/ holds entity folders, not files: move it to api/<entity>/helpers.ts
 ```
 Fix: an api file is one endpoint (`api/club/get-club-stats.api.ts`); a helper goes to `utils/<entity>/`.
+
+**A barrel "for convenience".**
+
+```ts
+// src/shared/ui/ui-kit.ts
+export { Button } from '@/shared/ui/button/button';
+export { Text } from '@/shared/ui/text/text';
+```
+```
+error  no-barrel  src/shared/ui/ui-kit.ts:2  re-exports "@/shared/ui/button/button": import it from its declaring file instead
+```
+Fix: delete the file and import `Button` from `@/shared/ui/button/button` in each caller. Metro would otherwise bundle and evaluate every re-exported module for every importer.
 
 **A library used outside its wrapper.**
 

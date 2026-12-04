@@ -1,6 +1,6 @@
 ---
-name: expo-vega-arch-boundaries
-description: "Part of expo-vega-arch. The dependency rules between src/ folders (app, screens, components, features, shared, config, providers, types), why each exists, how to resolve a forbidden import by moving code instead of breaking the rule, and grep checks that prove them. Open it before adding an import that crosses folders."
+name: expo-agent-foundry-boundaries
+description: "Part of expo-agent-foundry. The dependency rules between src/ folders (app, screens, components, features, shared, config, providers, types), why each exists, how to resolve a forbidden import by moving code instead of breaking the rule, and grep checks that prove them. Open it before adding an import that crosses folders."
 ---
 
 # Boundaries: who may import whom
@@ -25,6 +25,8 @@ app/ ──► screens/ ──► components/<d> ──► features/<d> ──�
 | `providers/` | `config/`, `shared/` | `features/`, `components/`, `screens/`, `app/` |
 | `config/` | `shared/`, `providers/`, `features/*/i18n`, `features/*/store` | `app/`, `screens/`, `components/`, other feature layers |
 | `types/` (ambient `.d.ts`) | type imports from `config/`, `shared/` | views |
+
+A `*.stories.tsx` follows the rules of the folder it sits in. Its one extra permission is importing the view it renders, including a screen's story importing that screen.
 
 ## Why each rule exists
 

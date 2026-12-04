@@ -1,6 +1,6 @@
 ---
-name: expo-vega-arch-data-layer
-description: "Part of expo-vega-arch. The services / data layer inside features/<domain>: types and DTO mappers, one api function per endpoint over a shared http client, query key factories, queryOptions + hooks, mutation hooks that own cache updates, mocks behind the api seam, and the order to create them. Open it for any new endpoint, service, query, mutation, DTO or mock."
+name: expo-agent-foundry-data-layer
+description: "Part of expo-agent-foundry. The services / data layer inside features/<domain>: types and DTO mappers, one api function per endpoint over a shared http client, query key factories, queryOptions + hooks, mutation hooks that own cache updates, mocks behind the api seam, and the order to create them. Open it for any new endpoint, service, query, mutation, DTO or mock."
 ---
 
 # Data layer (services)
@@ -92,6 +92,8 @@ export async function signIn(input: SignInInput): Promise<Session> {
 ```
 
 The mock lives in `features/<d>/utils/<entity>/mock-<thing>.ts`. Everything above `api/` is real code and does not change when the mock is deleted.
+
+Fake entities come from one factory per entity, `features/<d>/utils/<entity>/<entity>.fixtures.ts` (`buildClub(overrides)`, `buildMembers(clubId, count)`), returning domain types. Mocks, tests and Storybook stories all use it, so fake data has one shape and changes in one place.
 
 ## Validate
 
